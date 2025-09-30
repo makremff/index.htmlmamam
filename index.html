@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" name="viewport"/>
+    <title>🎮 SPIN & WIN RF | TON App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://ad.gigapub.tech/script?id=1837"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #007bff;
+            --secondary: #6f42c1;
+            --accent: #00ff88;
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --bronze: #cd7f32;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #000428 0%, #004e92 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 123, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-logo {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(45deg, #007bff, #6f42c1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 30px rgba(0, 123, 255, 0.5);
+        }
+
+        .loading-logo i {
+            font-size: 50px;
+            color: white;
+        }
+
+        .loading-text {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--primary));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .header {
+            background: linear-gradient(135deg, rgba(0, 123, 255, 0.9) 0%, rgba(111, 66, 193, 0.9) 100%);
+            padding: 20px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            border-bottom-left-radius: 25px;
+            border-bottom-right-radius: 25px;
+            box-shadow: 0 8px 32px rgba(0, 123, 255, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .user-info .name {
+            font-weight: bold;
+            font-size: 18px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .user-info .balance {
+            font-size: 16px;
+            color: var(--accent);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .balance-coin {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(45deg, #ffd700, #ff6b00);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .language-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .language-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 5px;
+            display: none;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .language-dropdown.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .language-option {
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .language-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto 30px;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            box-shadow: 
+                0 0 0 8px #ff6b00,
+                0 0 0 12px #ffd700,
+                0 0 30px rgba(255, 107, 0, 0.8),
+                inset 0 0 20px rgba(0, 0, 0, 0.5);
+            transition: transform 4s cubic-bezier(0.1, 0.8, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .wheel.slow-spin {
+            transition: transform 5s cubic-bezier(0.2, 0.1, 0.3, 0.9);
+        }
+
+        .wheel.fast-spin {
+            transition: transform 3s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            top: 0;
+            left: 50%;
+            transform-origin: 0% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            clip-path: polygon(100% 0, 0 0, 0 100%);
+            border-right: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .segment-content {
+            position: absolute;
+            left: 40px;
+            top: 25px;
+            transform: rotate(45deg);
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .segment-amount {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .segment-subtext {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #ff0000, #ff6b00);
+            border-radius: 50%;
+            z-index: 20;
+            box-shadow: 
+                0 0 25px rgba(255, 107, 0, 0.9),
+                inset 0 0 15px rgba(255, 255, 255, 0.3);
+            border: 4px solid gold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            animation: centerGlow 7s ease-in-out infinite alternate;
+        }
+
+        @keyframes centerGlow {
+            0% { box-shadow: 0 0 25px rgba(255, 107, 0, 0.9), inset 0 0 15px rgba(255, 255, 255, 0.3); }
+            100% { box-shadow: 0 0 35px rgba(255, 107, 0, 1), inset 0 0 20px rgba(255, 255, 255, 0.5); }
+        }
+
+        .spin-button {
+            background: linear-gradient(135deg, #ff0000, #ff6b00);
+            color: white;
+            border: none;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 107, 0, 0.7);
+            transition: all 0.3s ease;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            animation: buttonPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes buttonPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .spin-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 7px 25px rgba(255, 107, 0, 0.9);
+            animation: none;
+        }
+
+        .spin-button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            animation: none;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            z-index: 30;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.7));
+            border-bottom: 3px solid #990000;
+        }
+
+        .wheel-sparkle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: gold;
+            border-radius: 50%;
+            animation: sparkle 2s linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+       .card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            margin: 20px 15px;
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        .card h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: white;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .ad-button {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 18px;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 12px 0;
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ad-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .ad-button:hover::before {
+            left: 100%;
+        }
+
+        .ad-button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .leaderboard-section {
+            padding: 20px;
+        }
+
+        .leaderboard-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .leaderboard-title {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--gold), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .prize-pool {
+            font-size: 18px;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+
+        .countdown-timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-bottom: 20px;
+            border: 2px solid #ff6b6b;
+        }
+
+        .leaderboard-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            transform: translateX(5px);
+            border-color: var(--accent);
+        }
+
+        .leaderboard-item.you {
+            background: linear-gradient(135deg, rgba(0, 123, 255, 0.2) 0%, rgba(111, 66, 193, 0.2) 100%);
+            border-color: var(--primary);
+        }
+
+        .rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 16px;
+        }
+
+        .rank-1 { background: linear-gradient(45deg, var(--gold), #ffa500); color: #000; }
+        .rank-2 { background: linear-gradient(45deg, var(--silver), #c0c0c0); color: #000; }
+        .rank-3 { background: linear-gradient(45deg, var(--bronze), #cd7f32); color: #000; }
+        .rank-other { background: rgba(255,255,255,0.2); color: white; }
+
+        .player-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .player-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .player-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .player-rf {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, rgba(0, 123, 255, 0.95) 0%, rgba(111, 66, 193, 0.95) 100%);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            backdrop-filter: blur(10px);
+            border-top-left-radius: 25px;
+            border-top-right-radius: 25px;
+            max-width: 400px;
+            margin: 0 auto;
+            z-index: 100;
+            box-shadow: 0 -8px 32px rgba(0, 123, 255, 0.3);
+        }
+
+        .nav-item {
+            color: white;
+            font-size: 12px;
+            text-align: center;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .page {
+            display: none;
+            padding-bottom: 80px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px;
+            margin: 15px 0;
+            background: rgba(255,255,255,0.08);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .task:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-reward {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-button {
+            background: linear-gradient(135deg, var(--accent), #00cc66);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .task-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .ad-container {
+            display: none;
+            text-align: center;
+            padding: 25px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px dashed var(--accent);
+        }
+
+        .ad-container.active {
+            display: block;
+            animation: pulse 2s infinite;
+        }
+
+        .result-message {
+            text-align: center;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 18px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .result-success {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 123, 255, 0.2));
+            color: var(--accent);
+            border: 2px solid var(--accent);
+        }
+
+        .result-error {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(220, 53, 69, 0.2));
+            color: #ff6b6b;
+            border: 2px solid #ff6b6b;
+        }
+
+        .withdraw-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            margin-bottom: 15px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .withdraw-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .withdraw-input::placeholder {
+            color: #ccc;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 16px;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: float 6s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        .referral-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .referral-link {
+            display: flex;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .referral-link input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 15px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .copy-button {
+            background: linear-gradient(135deg, var(--accent), #00cc66);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .copy-button:hover {
+            background: linear-gradient(135deg, #00cc66, var(--accent));
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            background: linear-gradient(45deg, var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .spin-section {
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        @media (max-width: 480px) {
+            .wheel-container {
+                width: 280px;
+                height: 280px;
+            }
+            
+            .card {
+                margin: 15px 10px;
+                padding: 20px;
+            }
+            
+            .section-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen">
+    <div class="loading-logo">
+        <i class="fas fa-gamepad"></i>
+    </div>
+    <div class="loading-text">SPIN & WIN RF</div>
+    <div class="loading-bar">
+        <div class="loading-progress" id="loadingProgress"></div>
+    </div>
+</div>
+
+<div class="container" id="mainApp" style="display: none;">
+    <div class="particles" id="particles"></div>
+
+    <div class="language-selector">
+        <button class="language-button" onclick="toggleLanguageDropdown()">
+            <i class="fas fa-globe"></i> <span id="currentLanguage">العربية</span>
+        </button>
+        <div class="language-dropdown" id="languageDropdown">
+            <div class="language-option" onclick="changeLanguage('ar')">العربية</div>
+            <div class="language-option" onclick="changeLanguage('en')">English</div>
+            <div class="language-option" onclick="changeLanguage('ru')">Русский</div>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="user-info">
+            <div class="name" id="username">👤 اللاعب</div>
+            <div class="balance">
+                <span class="balance-coin">RF</span>
+                <span id="balance">0</span>
+            </div>
+        </div>
+        <div style="font-size:24px; color:white;">⚡</div>
+    </div>
+
+    <div id="home" class="page active">
+        <div class="spin-section">
+            <h2 class="section-title" data-i18n="spinAndWin">🎡 دوّر واربح RF</h2>
+            
+            <div class="wheel-container">
+                <div class="wheel" id="wheel">
+                </div>
+                <div class="wheel-pointer"></div>
+                <div class="wheel-center">
+                    <button class="spin-button" id="spinButton" onclick="startSpin()">
+                        SPIN
+                    </button>
+                </div>
+            </div>
+
+            <div class="progress-text" id="spinProgress" data-i18n="freeSpins">الدورات المجانية: 3/3</div>
+            
+            <button class="ad-button" onclick="watchAdForSpin()" data-i18n="watchAdForSpin">
+                <i class="fas fa-tv"></i> شاهد إعلان لدورة إضافية
+            </button>
+        </div>
+
+        <div class="card">
+            <h3 data-i18n="dailyTasks">🎯 المهام اليومية</h3>
+            
+            <div class="task">
+                <div class="task-info">
+                    <span data-i18n="watchVideoAd">شاهد إعلان فيديو</span><br>
+                    <span class="task-reward">
+                        <span class="balance-coin">RF</span>
+                        <span data-i18n="reward">المكافأة</span>: 50
+                    </span>
+                </div>
+                <button class="task-button" onclick="watchAdTask()" data-i18n="watch">شاهد</button>
+            </div>
+
+            <div class="task">
+                <div class="task-info">
+                    <span data-i18n="inviteFriends">ادعو أصدقاء</span><br>
+                    <span class="task-reward">
+                        <span class="balance-coin">RF</span>
+                        <span data-i18n="reward">المكافأة</span>: 500
+                    </span>
+                </div>
+                <button class="task-button" onclick="inviteFriend()" data-i18n="invite">ادعو</button>
+            </div>
+
+            <div class="ad-container" id="adContainer">
+                <p><i class="fas fa-sync fa-spin"></i> <span data-i18n="loadingAd">جاري تشغيل الإعلان...</span></p>
+                <p data-i18n="pleaseWait">يرجى الانتظار حتى الانتهاء</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="leaderboard" class="page">
+        <div class="leaderboard-section">
+            <div class="leaderboard-header">
+                <h2 class="leaderboard-title" data-i18n="leaderboard">🏆 لوحة المتصدرين</h2>
+                <div class="prize-pool">
+                    <i class="fas fa-trophy"></i> <span data-i18n="prizePool">جائزة المجموعة</span>: $50
+                </div>
+                <div class="countdown-timer" id="countdownTimer">
+                    <i class="fas fa-clock"></i> <span data-i18n="endsIn">ينتهي خلال</span>: 14 يوم 00:00:00
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 data-i18n="topPlayers">👑 أفضل 30 لاعب</h3>
+                <div class="leaderboard-list" id="leaderboardList">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="earn" class="page">
+        <div class="card">
+            <h3 data-i18n="earnMoreRF">💰 اربح المزيد من RF</h3>
+            
+            <div class="task">
+                <div class="task-info">
+                    <span data-i18n="inviteFriends">ادعو أصدقاء</span><br>
+                    <span class="task-reward">
+                        <span class="balance-coin">RF</span>
+                        <span data-i18n="reward">المكافأة</span>: 500 <span data-i18n="perFriend">لكل صديق</span>
+                    </span>
+                </div>
+                <button class="task-button" onclick="inviteFriend()" data-i18n="invite">ادعو</button>
+            </div>
+
+            <div class="referral-section">
+                <div class="referral-link">
+                    <input type="text" id="referralLinkInput" readonly value="جاري تحميل رابط الدعوة...">
+                    <button class="copy-button" onclick="copyReferralLink()" data-i18n="copy">نسخ</button>
+                </div>
+                <div class="progress-text" data-i18n="referralHint">شارك رابط الدعوة مع أصدقائك واحصل على 500 RF لكل صديق ينضم!</div>
+            </div>
+
+            <button class="ad-button" onclick="watchAdForBonus()" data-i18n="watchAdForBonus">
+                <i class="fas fa-gift"></i> شاهد إعلان لمضاعفة المكافأة
+            </button>
+
+            <div id="earnAdContainer" class="ad-container">
+                <p><i class="fas fa-sync fa-spin"></i> <span data-i18n="loadingAd">جاري تشغيل الإعلان...</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="withdraw" class="page">
+        <div class="card">
+            <h3 data-i18n="withdrawRF">💳 سحب RF</h3>
+            
+            <input type="text" class="withdraw-input" id="walletAddress" data-i18n-placeholder="tonWalletPlaceholder" placeholder="عنوان محفظة TON الخاصة بك">
+            <input type="number" class="withdraw-input" id="withdrawAmount" data-i18n-placeholder="withdrawAmountPlaceholder" placeholder="المبلغ (الحد الأدنى 0.05 TON)">
+            
+            <button class="ad-button" onclick="processWithdraw()" data-i18n="requestWithdraw">
+                <i class="fas fa-rocket"></i> طلب السحب
+            </button>
+
+            <div class="progress-text" id="withdrawInfo" data-i18n="minWithdraw">
+                الحد الأدنى للسحب: 0.05 TON
+            </div>
+            <div class="progress-text" style="color: #ff6b6b; font-size: 14px;" data-i18n="rfNotice">
+                ملاحظة: عملة RF غير مدرجة حالياً. قم بتجميعها وشارك في المسابقة وانتظر الإعلان الرسمي. شكراً لكم!
+            </div>
+        </div>
+    </div>
+
+    <div id="profile" class="page">
+        <div class="card">
+            <h3 data-i18n="profile">👤 الملف الشخصي</h3>
+            <div style="display: grid; gap: 15px; margin-top: 20px;">
+                <div class="task">
+                    <span data-i18n="name">الاسم:</span>
+                    <span id="profileName">اللاعب</span>
+                </div>
+                <div class="task">
+                    <span data-i18n="id">المعرف:</span>
+                    <span id="profileId">-</span>
+                </div>
+                <div class="task">
+                    <span data-i18n="totalEarned">المجموع المكتسب:</span>
+                    <span id="totalEarned">0 RF</span>
+                </div>
+                <div class="task">
+                    <span data-i18n="totalWithdrawn">المسحوب:</span>
+                    <span id="totalWithdrawn">0 RF</span>
+                </div>
+                <div class="task">
+                    <span data-i18n="currentRank">المركز الحالي:</span>
+                    <span id="currentRank">-</span>
+                </div>
+                <div class="task">
+                    <span data-i18n="referralCount">عدد الدعوات:</span>
+                    <span id="referralCount">0</span>
+                </div>
+                <div class="task">
+                    <span data-i18n="pendingRewards">المكافآت المعلقة:</span>
+                    <span id="pendingRewards">0 RF</span>
+                </div>
+                <div class="task">
+                    <span data-i18n="totalSpins">إجمالي الدورات:</span>
+                    <span id="totalSpins">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="showPage('home', this)">
+            <i class="fas fa-home"></i>
+            <span data-i18n="home">الرئيسية</span>
+        </div>
+        <div class="nav-item" onclick="showPage('leaderboard', this)">
+            <i class="fas fa-trophy"></i>
+            <span data-i18n="leaderboard">المتصدرون</span>
+        </div>
+        <div class="nav-item" onclick="showPage('earn', this)">
+            <i class="fas fa-coins"></i>
+            <span data-i18n="earnings">ارباح</span>
+        </div>
+        <div class="nav-item" onclick="showPage('withdraw', this)">
+            <i class="fas fa-wallet"></i>
+            <span data-i18n="withdraw">سحب</span>
+        </div>
+        <div class="nav-item" onclick="showPage('profile', this)">
+            <i class="fas fa-user"></i>
+            <span data-i18n="myProfile">ملفي</span>
+        </div>
+    </div>
+</div>
+
+<script>
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + 'vw';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (3 + Math.random() * 4) + 's';
+        particlesContainer.appendChild(particle);
+    }
+}
+
+function createSparkles() {
+    const wheel = document.getElementById('wheel');
+    for (let i = 0; i < 12; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'wheel-sparkle';
+        sparkle.style.left = Math.random() * 100 + '%';
+        sparkle.style.top = Math.random() * 100 + '%';
+        sparkle.style.animationDelay = Math.random() * 2 + 's';
+        wheel.appendChild(sparkle);
+    }
+}
+
+let tg = window.Telegram.WebApp;
+tg.expand();
+
+function getUserData() {
+    const userId = tg.initDataUnsafe?.user?.id;
+    if (!userId) {
+        return getDefaultUserData();
+    }
+    
+    const allUsersData = JSON.parse(localStorage.getItem("allUsersData") || "{}");
+    
+    if (!allUsersData[userId]) {
+        allUsersData[userId] = {
+            balance: 0,
+            spins: 3,
+            totalEarned: 0,
+            totalWithdrawn: 0,
+            referralCount: 0,
+            pendingRewards: 0,
+            totalSpins: 0,
+            language: 'ar',
+            isNewUser: true,
+            registrationDate: new Date().toISOString(),
+            userId: userId,
+            spinCount: 0
+        };
+        localStorage.setItem("allUsersData", JSON.stringify(allUsersData));
+    } else {
+        allUsersData[userId].isNewUser = false;
+    }
+    
+    return allUsersData[userId];
+}
+
+function getDefaultUserData() {
+    return {
+        balance: 0,
+        spins: 0,
+        totalEarned: 0,
+        totalWithdrawn: 0,
+        referralCount: 0,
+        pendingRewards: 0,
+        totalSpins: 0,
+        language: 'ar',
+        isNewUser: false,
+        userId: null,
+        spinCount: 0
+    };
+}
+
+function saveUserData(userData) {
+    const userId = userData.userId;
+    if (!userId) return;
+    
+    const allUsersData = JSON.parse(localStorage.getItem("allUsersData") || "{}");
+    allUsersData[userId] = userData;
+    localStorage.setItem("allUsersData", JSON.stringify(allUsersData));
+}
+
+let userData = getUserData();
+let leaderboardData = [];
+let countdownEndTime = new Date().getTime() + (14 * 24 * 60 * 60 * 1000);
+
+const wheelSegments = [
+    { amount: "0.01", subtext: "TON", color: "#FF6B6B", textColor: "#FFFFFF" },
+    { amount: "100", color: "#4ECDC4", textColor: "#FFFFFF" },
+    { amount: "200", color: "#45B7D1", textColor: "#FFFFFF" },
+    { amount: "400", color: "#96CEB4", textColor: "#FFFFFF" },
+    { amount: "700", color: "#FFEAA7", textColor: "#333333" },
+    { amount: "100", color: "#DDA0DD", textColor: "#FFFFFF" },
+    { amount: "200", color: "#98D8C8", textColor: "#FFFFFF" },
+    { amount: "400", color: "#F7DC6F", textColor: "#333333" }
+];
+
+const translations = {
+    ar: {
+        spinAndWin: "🎡 دوّر واربح RF",
+        freeSpins: "الدورات المجانية:",
+        watchAdForSpin: "شاهد إعلان لدورة إضافية",
+        dailyTasks: "🎯 المهام اليومية",
+        watchVideoAd: "شاهد إعلان فيديو",
+        reward: "المكافأة",
+        watch: "شاهد",
+        inviteFriends: "ادعو أصدقاء",
+        invite: "ادعو",
+        loadingAd: "جاري تشغيل الإعلان...",
+        pleaseWait: "يرجى الانتظار حتى الانتهاء",
+        leaderboard: "🏆 لوحة المتصدرين",
+        prizePool: "جائزة المجموعة",
+        endsIn: "ينتهي خلال",
+        topPlayers: "👑 أفضل 30 لاعب",
+        earnMoreRF: "💰 اربح المزيد من RF",
+        perFriend: "لكل صديق",
+        watchAdForBonus: "شاهد إعلان لمضاعفة المكافأة",
+        withdrawRF: "💳 سحب RF",
+        tonWalletPlaceholder: "عنوان محفظة TON الخاصة بك",
+        withdrawAmountPlaceholder: "المبلغ (الحد الأدنى 0.05 TON)",
+        requestWithdraw: "طلب السحب",
+        minWithdraw: "الحد الأدنى للسحب: 0.05 TON",
+        rfNotice: "ملاحظة: عملة RF غير مدرجة حالياً. قم بتجميعها وشارك في المسابقة وانتظر الإعلان الرسمي. شكراً لكم!",
+        profile: "👤 الملف الشخصي",
+        name: "الاسم",
+        id: "المعرف",
+        totalEarned: "المجموع المكتسب",
+        totalWithdrawn: "المسحوب",
+        currentRank: "المركز الحالي",
+        referralCount: "عدد الدعوات",
+        pendingRewards: "المكافآت المعلقة",
+        home: "الرئيسية",
+        earnings: "ارباح",
+        withdraw: "سحب",
+        myProfile: "ملفي",
+        copy: "نسخ",
+        referralHint: "شارك رابط الدعوة مع أصدقائك واحصل على 500 RF لكل صديق ينضم!",
+        totalSpins: "إجمالي الدورات:",
+        welcomeSpins: "🎁 3 لفات مجانية ترحيبية!"
+    },
+    en: {
+        spinAndWin: "🎡 Spin & Win RF",
+        freeSpins: "Free Spins:",
+        watchAdForSpin: "Watch Ad for Extra Spin",
+        dailyTasks: "🎯 Daily Tasks",
+        watchVideoAd: "Watch Video Ad",
+        reward: "Reward",
+        watch: "Watch",
+        inviteFriends: "Invite Friends",
+        invite: "Invite",
+        loadingAd: "Loading Ad...",
+        pleaseWait: "Please wait until finished",
+        leaderboard: "🏆 Leaderboard",
+        prizePool: "Prize Pool",
+        endsIn: "Ends in",
+        topPlayers: "👑 Top 30 Players",
+        earnMoreRF: "💰 Earn More RF",
+        perFriend: "per friend",
+        watchAdForBonus: "Watch Ad for Bonus",
+        withdrawRF: "💳 Withdraw RF",
+        tonWalletPlaceholder: "Your TON Wallet Address",
+        withdrawAmountPlaceholder: "Amount (Minimum 0.05 TON)",
+        requestWithdraw: "Request Withdraw",
+        minWithdraw: "Minimum Withdraw: 0.05 TON",
+        rfNotice: "Note: RF coin is not currently listed. Collect them, participate in the contest and wait for the official announcement. Thank you!",
+        profile: "👤 Profile",
+        name: "Name",
+        id: "ID",
+        totalEarned: "Total Earned",
+        totalWithdrawn: "Total Withdrawn",
+        currentRank: "Current Rank",
+        referralCount: "Referral Count",
+        pendingRewards: "Pending Rewards",
+        home: "Home",
+        earnings: "Earnings",
+        withdraw: "Withdraw",
+        myProfile: "My Profile",
+        copy: "Copy",
+        referralHint: "Share your referral link with friends and get 500 RF for each friend who joins!",
+        totalSpins: "Total Spins:",
+        welcomeSpins: "🎁 3 Welcome Free Spins!"
+    },
+    ru: {
+        spinAndWin: "🎡 Крути и Выигрывай RF",
+        freeSpins: "Бесплатные спины:",
+        watchAdForSpin: "Смотри рекламу за доп. спин",
+        dailyTasks: "🎯 Ежедневные задания",
+        watchVideoAd: "Смотри видео-рекламу",
+        reward: "Награда",
+        watch: "Смотреть",
+        inviteFriends: "Пригласи друзей",
+        invite: "Пригласить",
+        loadingAd: "Загрузка рекламы...",
+        pleaseWait: "Пожалуйста, подождите до завершения",
+        leaderboard: "🏆 Таблица лидеров",
+        prizePool: "Призовой фонд",
+        endsIn: "Заканчивается через",
+        topPlayers: "👑 Топ 30 игроков",
+        earnMoreRF: "💰 Заработай больше RF",
+        perFriend: "за друга",
+        watchAdForBonus: "Смотри рекламу за бонус",
+        withdrawRF: "💳 Вывод RF",
+        tonWalletPlaceholder: "Ваш TON кошелек",
+        withdrawAmountPlaceholder: "Сумма (Минимум 0.05 TON)",
+        requestWithdraw: "Запрос на вывод",
+        minWithdraw: "Минимальный вывод: 0.05 TON",
+        rfNotice: "Примечание: Монета RF в настоящее время не листится. Собирайте их, участвуйте в конкурсе и ждите официального объявления. Спасибо!",
+        profile: "👤 Профиль",
+        name: "Имя",
+        id: "ID",
+        totalEarned: "Всего заработано",
+        totalWithdrawn: "Всего выведено",
+        currentRank: "Текущий ранг",
+        referralCount: "Количество приглашений",
+        pendingRewards: "Ожидающие награды",
+        home: "Главная",
+        earnings: "Заработок",
+        withdraw: "Вывод",
+        myProfile: "Мой профиль",
+        copy: "Копировать",
+        referralHint: "Поделитесь своей реферальной ссылкой с друзьями и получите 500 RF за каждого друга, который присоединится!",
+        totalSpins: "Всего спинов:",
+        welcomeSpins: "🎁 3 приветственных бесплатных спинов!"
+    }
+};
+
+function generateWheel() {
+    const wheel = document.getElementById('wheel');
+    wheel.innerHTML = '';
+    
+    wheelSegments.forEach((segment, index) => {
+        const segmentElement = document.createElement('div');
+        segmentElement.className = 'wheel-segment';
+        segmentElement.style.backgroundColor = segment.color;
+        segmentElement.style.transform = `rotate(${index * 45}deg)`;
+        
+        const content = document.createElement('div');
+        content.className = 'segment-content';
+        content.style.color = segment.textColor;
+        
+        content.innerHTML = `
+            <div class="segment-amount">${segment.amount}</div>
+            ${segment.subtext ? `<div class="segment-subtext">${segment.subtext}</div>` : ''}
+        `;
+        
+        segmentElement.appendChild(content);
+        wheel.appendChild(segmentElement);
+    });
+
+    createSparkles();
+}
+
+function updateCountdown() {
+    const now = new Date().getTime();
+    const timeLeft = countdownEndTime - now;
+
+    if (timeLeft <= 0) {
+        document.getElementById('countdownTimer').innerHTML = '<i class="fas fa-flag-checkered"></i> ' + getTranslation('endsIn') + ': 0 يوم 00:00:00';
+        return;
+    }
+
+    const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+    document.getElementById('countdownTimer').innerHTML = 
+        `<i class="fas fa-clock"></i> ${getTranslation('endsIn')}: ${days} يوم ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+function generateLeaderboard() {
+    const leaderboardList = document.getElementById('leaderboardList');
+    leaderboardData = [];
+
+    const allUsersData = JSON.parse(localStorage.getItem("allUsersData") || "{}");
+    
+    Object.keys(allUsersData).forEach(userId => {
+        const user = allUsersData[userId];
+        leaderboardData.push({
+            name: user.name || `User${userId}`,
+            rf: user.balance || 0,
+            isYou: userId === userData.userId,
+            userId: userId
+        });
+    });
+
+    leaderboardData.sort((a, b) => b.rf - a.rf);
+
+    leaderboardList.innerHTML = '';
+    leaderboardData.slice(0, 30).forEach((player, index) => {
+        const item = document.createElement('div');
+        item.className = `leaderboard-item ${player.isYou ? 'you' : ''}`;
+        item.innerHTML = `
+            <div class="rank ${index < 3 ? `rank-${index + 1}` : 'rank-other'}">
+                ${index + 1}
+            </div>
+            <div class="player-info">
+                <div class="player-name">${player.name} ${player.isYou ? '(أنت)' : ''}</div>
+                <div class="player-stats">
+                    <span class="player-rf">${player.rf} RF</span>
+                    <span>${Math.floor(player.rf / 100)} نقاط</span>
+                </div>
+            </div>
+        `;
+        leaderboardList.appendChild(item);
+
+        if (player.isYou) {
+            document.getElementById('currentRank').textContent = `${getTranslation('currentRank')} ${index + 1}`;
+        }
+    });
+}
+
+function saveLeaderboard() {
+    const userIndex = leaderboardData.findIndex(player => player.userId === userData.userId);
+    
+    if (userIndex !== -1) {
+        leaderboardData[userIndex].rf = userData.balance;
+        leaderboardData[userIndex].name = document.getElementById('username').textContent;
+    } else if (userData.userId) {
+        leaderboardData.push({
+            name: document.getElementById('username').textContent,
+            rf: userData.balance,
+            isYou: true,
+            userId: userData.userId
+        });
+    }
+    
+    localStorage.setItem("leaderboard", JSON.stringify(leaderboardData));
+}
+
+function startSpin() {
+    if (userData.spins <= 0) {
+        showResult("❌ " + getTranslation('freeSpins') + "! " + getTranslation('watchAdForSpin'), 'error');
+        return;
+    }
+
+    const spinButton = document.getElementById("spinButton");
+    const wheel = document.getElementById("wheel");
+    
+    spinButton.disabled = true;
+    userData.spins--;
+    userData.totalSpins++;
+    userData.spinCount = (userData.spinCount || 0) + 1;
+    
+    const degrees = 1440 + Math.floor(Math.random() * 360);
+    
+    if (userData.spinCount === 1) {
+        wheel.classList.remove('slow-spin');
+        wheel.classList.add('fast-spin');
+    } else {
+        wheel.classList.remove('fast-spin');
+        wheel.classList.add('slow-spin');
+    }
+    
+    wheel.style.transform = `rotate(${degrees}deg)`;
+    
+    setTimeout(() => {
+        const segmentIndex = Math.floor((degrees % 360) / 45);
+        const segment = wheelSegments[segmentIndex];
+        
+        let reward = 0;
+        let message = "";
+        
+        if (segment.amount === "0.01" && segment.subtext === "TON") {
+            reward = 0.01;
+            message = `🎉 فزت بـ ${reward} TON!`;
+        } else {
+            reward = parseInt(segment.amount);
+            message = `🎉 فزت بـ ${reward} RF!`;
+        }
+        
+        if (reward > 0) {
+            if (segment.amount === "0.01") {
+                showResult(message, 'success');
+            } else {
+                userData.balance += reward;
+                userData.totalEarned += reward;
+                showResult(message, 'success');
+            }
+        }
+        
+        updateUI();
+        generateLeaderboard();
+        spinButton.disabled = false;
+    }, userData.spinCount === 1 ? 3000 : 5000);
+}
+
+function initApp() {
+    let progress = 0;
+    const loadingInterval = setInterval(() => {
+        progress += 5;
+        document.getElementById('loadingProgress').style.width = progress + '%';
+        
+        if (progress >= 100) {
+            clearInterval(loadingInterval);
+            document.getElementById('loadingScreen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+            }, 500);
+        }
+    }, 100);
+    
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        let user = tg.initDataUnsafe.user;
+        let name = user.username ? "@" + user.username : user.first_name;
+        document.getElementById("username").textContent = name;
+        document.getElementById("profileName").textContent = name;
+        document.getElementById("profileId").textContent = user.id;
+        
+        userData.name = name;
+        
+        document.getElementById("referralLinkInput").value = `https://t.me/Wetage_bot?start=${user.id}`;
+        
+        if (userData.isNewUser) {
+            setTimeout(() => {
+                showResult("🎉 " + getTranslation('welcomeSpins'), 'success');
+            }, 1000);
+        }
+    }
+    
+    changeLanguage(userData.language);
+    
+    generateWheel();
+    createParticles();
+    updateUI();
+    generateLeaderboard();
+    setInterval(updateCountdown, 1000);
+}
+
+function updateUI() {
+    document.getElementById("balance").textContent = userData.balance;
+    document.getElementById("spinProgress").textContent = `${getTranslation('freeSpins')} ${userData.spins}/3`;
+    document.getElementById("totalEarned").textContent = userData.totalEarned + " RF";
+    document.getElementById("totalWithdrawn").textContent = userData.totalWithdrawn + " RF";
+    document.getElementById("referralCount").textContent = userData.referralCount;
+    document.getElementById("pendingRewards").textContent = userData.pendingRewards + " RF";
+    document.getElementById("totalSpins").textContent = userData.totalSpins;
+    
+    saveUserData(userData);
+    
+    saveLeaderboard();
+}
+
+function showPage(pageId, element) {
+    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+    
+    document.getElementById(pageId).classList.add('active');
+    element.classList.add('active');
+
+    if (pageId === 'leaderboard') {
+        generateLeaderboard();
+    }
+}
+
+function watchAdForSpin() {
+    const adContainer = document.getElementById("adContainer");
+    adContainer.classList.add('active');
+    
+    window.showGiga().then(() => {
+        userData.spins = Math.min(userData.spins + 1, 3);
+        userData.balance += 50;
+        userData.totalEarned += 50;
+        
+        showResult("✅ +1 " + getTranslation('freeSpins') + " و 50 RF مضافة!", 'success');
+        updateUI();
+        generateLeaderboard();
+        adContainer.classList.remove('active');
+    }).catch(() => {
+        showResult("❌ تم إلغاء الإعلان أو فشل", 'error');
+        adContainer.classList.remove('active');
+    });
+}
+
+function watchAdTask() {
+    const adContainer = document.getElementById("adContainer");
+    adContainer.classList.add('active');
+    
+    window.showGiga().then(() => {
+        userData.balance += 50;
+        userData.totalEarned += 50;
+        
+        showResult("✅ +50 RF مضافة!", 'success');
+        updateUI();
+        generateLeaderboard();
+        adContainer.classList.remove('active');
+    }).catch(() => {
+        showResult("❌ تم إلغاء الإعلان أو فشل", 'error');
+        adContainer.classList.remove('active');
+    });
+}
+
+function watchAdForBonus() {
+    const earnAdContainer = document.getElementById("earnAdContainer");
+    earnAdContainer.classList.add('active');
+    
+    window.showGiga().then(() => {
+        const bonus = Math.floor(userData.balance * 0.1);
+        userData.balance += bonus;
+        userData.totalEarned += bonus;
+        
+        showResult(`✅ +${bonus} RF مكافأة مضافة!`, 'success');
+        updateUI();
+        generateLeaderboard();
+        earnAdContainer.classList.remove('active');
+    }).catch(() => {
+        showResult("❌ تم إلغاء الإعلان أو فشل", 'error');
+        earnAdContainer.classList.remove('active');
+    });
+}
+
+function inviteFriend() {
+    if (userData.userId) {
+        const referralLink = `https://t.me/Wetage_bot?start=${userData.userId}`;
+        
+        if (tg.platform !== "unknown") {
+            tg.shareUrl(
+                referralLink,
+                "انضم إلى هذا التطبيق الرائع واربح عملات RF! 🚀"
+            );
+        } else {
+            copyReferralLink();
+        }
+        
+        userData.pendingRewards += 500;
+        updateUI();
+    } else {
+        showResult("❌ لا يمكن إنشاء رابط دعوة بدون معرف مستخدم", 'error');
+    }
+}
+
+function copyReferralLink() {
+    const referralInput = document.getElementById("referralLinkInput");
+    referralInput.select();
+    referralInput.setSelectionRange(0, 99999);
+    
+    navigator.clipboard.writeText(referralInput.value).then(() => {
+        showResult("✅ تم نسخ رابط الدعوة إلى الحافظة!", 'success');
+    }).catch(() => {
+        document.execCommand('copy');
+        showResult("✅ تم نسخ رابط الدعوة إلى الحافظة!", 'success');
+    });
+}
+
+function processWithdraw() {
+    const address = document.getElementById("walletAddress").value.trim();
+    const amount = parseFloat(document.getElementById("withdrawAmount").value);
+    
+    if (!address) {
+        showResult("❌ يرجى إدخال عنوان المحفظة", 'error');
+        return;
+    }
+    
+    if (isNaN(amount) || amount < 0.05) {
+        showResult("❌ الحد الأدنى للسحب هو 0.05 TON", 'error');
+        return;
+    }
+    
+    const BOT_TOKEN = "8091039537:AAGyxg5K1KrMKkfOrPwJfADSaznwxtw3iXE";
+    const CHAT_ID = "7741750541";
+    
+    let user = tg.initDataUnsafe.user;
+    let name = user.username ? "@" + user.username : user.first_name;
+    
+    const message = `💰 طلب سحب:\nالمستخدم: ${name}\nالمعرف: ${user.id}\nالمحفظة: ${address}\nالمبلغ: ${amount} TON\nالرصيد: ${userData.balance} RF`;
+    
+    fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ chat_id: CHAT_ID, text: message })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.ok) {
+            showResult("✅ تم إرسال طلب السحب! سيتم معالجته قريباً.", 'success');
+            
+            document.getElementById("walletAddress").value = "";
+            document.getElementById("withdrawAmount").value = "";
+        } else {
+            showResult("❌ فشل في إرسال الطلب", 'error');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showResult("❌ خطأ في إرسال الطلب", 'error');
+    });
+}
+
+function showResult(message, type) {
+    const resultDiv = document.createElement('div');
+    resultDiv.className = `result-message result-${type}`;
+    resultDiv.innerHTML = message;
+    
+    document.querySelector('.container').appendChild(resultDiv);
+    
+    setTimeout(() => {
+        resultDiv.remove();
+    }, 4000);
+}
+
+function toggleLanguageDropdown() {
+    document.getElementById('languageDropdown').classList.toggle('active');
+}
+
+function changeLanguage(lang) {
+    userData.language = lang;
+    saveUserData(userData);
+    
+    document.querySelectorAll('[data-i18n]').forEach(element => {
+        const key = element.getAttribute('data-i18n');
+        element.textContent = translations[lang][key];
+    });
+    
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+        const key = element.getAttribute('data-i18n-placeholder');
+        element.placeholder = translations[lang][key];
+    });
+    
+    document.getElementById('currentLanguage').textContent = 
+        lang === 'ar' ? 'العربية' : 
+        lang === 'en' ? 'English' : 
+        'Русский';
+    
+    document.getElementById('languageDropdown').classList.remove('active');
+    
+    updateUI();
+}
+
+function getTranslation(key) {
+    return translations[userData.language][key] || key;
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
